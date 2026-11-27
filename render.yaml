@@ -3,6 +3,8 @@ services:
     name: support-ticket-helpdesk
     runtime: docker
     plan: free
+    # Closest Render region to the MongoDB Atlas cluster (AWS Mumbai).
+    region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
