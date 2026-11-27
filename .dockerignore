@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+backend/public
+backend/tests
+frontend/src/test
+docs
+documentation
+postman
+.git
+.github
+*.md
