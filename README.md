@@ -2,12 +2,16 @@
 
 A full-stack mini helpdesk where users raise support tickets and administrators triage, respond to and resolve them. Built with **Node.js, Express, MongoDB and React**, with JWT authentication, role-based access control, an event-driven activity/notification pipeline, email notifications, and an admin analytics dashboard.
 
-> **Live demo:** _see [Deployment](#deployment)_
+> **Live demo:** https://support-ticket-helpdesk.onrender.com
 >
-> | Role  | Email                | Password     |
-> | ----- | -------------------- | ------------ |
-> | Admin | `admin@helpdesk.com` | `Admin@1234` |
-> | User  | `john@example.com`   | `User@1234`  |
+> | Role  | Email                  | Password       |
+> | ----- | ---------------------- | -------------- |
+> | Admin | `admin@helpdesk.com`   | `Admin@1234`   |
+> | Admin | `support@helpdesk.com` | `Support@1234` |
+> | User  | `john@example.com`     | `User@1234`    |
+> | User  | `priya@example.com`    | `User@1234`    |
+>
+> Hosted on Render's free plan: the first request after 15 minutes of inactivity can take up to a minute while the instance wakes up. Emails are generated and logged but not delivered on the demo (no SMTP configured); run with Docker Compose to see them in the Mailpit inbox.
 
 ---
 
@@ -267,11 +271,14 @@ User 1 ──── * Notification (recipient)  Counter: atomic sequence for tic
 
 ## Deployment
 
-The app is deployed as a single Docker web service on **Render** with **MongoDB Atlas** as the database. Step-by-step instructions, environment variables and alternatives (Railway, Docker on a VM) are in [documentation/DEPLOYMENT.md](documentation/DEPLOYMENT.md).
+**Live:** https://support-ticket-helpdesk.onrender.com (health: [`/api/health`](https://support-ticket-helpdesk.onrender.com/api/health))
+
+The app runs as a single Docker web service on **Render** (Singapore) with **MongoDB Atlas** (AWS Mumbai) as the database. Step-by-step instructions, environment variables and alternatives (Railway, Docker on a VM) are in [documentation/DEPLOYMENT.md](documentation/DEPLOYMENT.md).
 
 ```bash
 # Render: New → Blueprint → select this repository (uses render.yaml)
-# Then set MONGODB_URI, CLIENT_ORIGIN, APP_URL, ADMIN_EMAIL, ADMIN_PASSWORD (+ SMTP_* for real email)
+# The only value to provide is MONGODB_URI. JWT_SECRET is generated, and SEED_DEMO_DATA=true
+# creates the demo accounts above on first boot. Add SMTP_* variables for real email delivery.
 ```
 
 ---
