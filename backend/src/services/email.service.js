@@ -3,6 +3,16 @@ import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
 let transporter;
+let suppressed = false;
+
+export async function withEmailsSuppressed(fn) {
+  suppressed = true;
+  try {
+    return await fn();
+  } finally {
+    suppressed = false;
+  }
+}
 
 function getTransporter() {
   if (transporter) return transporter;
@@ -45,7 +55,7 @@ export function renderEmail({ heading, body, ticket }) {
 }
 
 export async function sendEmail({ to, subject, heading, body, ticket }) {
-  if (!env.mail.enabled || env.isTest || !to) return null;
+  if (!env.mail.enabled || env.isTest || suppressed || !to) return null;
   const { html, text } = renderEmail({ heading, body, ticket });
   const info = await getTransporter().sendMail({ from: env.mail.from, to, subject, html, text });
   logger.info(`Email "${subject}" ${env.mail.host ? 'sent' : 'rendered (no SMTP configured)'} to ${to}`);

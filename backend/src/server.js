@@ -3,12 +3,17 @@ import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { createApp } from './app.js';
 import { registerEventListeners } from './events/index.js';
 import { ensureAdminAccount } from './services/bootstrap.service.js';
+import { seedDemoData } from './services/demoData.service.js';
 import { logger } from './utils/logger.js';
 
 async function start() {
   await connectDatabase();
   registerEventListeners();
   await ensureAdminAccount();
+  if (env.seedDemoData) {
+    const seeded = await seedDemoData();
+    if (seeded) logger.info(`Demo data created: ${seeded.users} users, ${seeded.tickets} tickets`);
+  }
 
   const server = createApp().listen(env.port, () => {
     logger.info(`API listening on port ${env.port} (${env.nodeEnv})`);

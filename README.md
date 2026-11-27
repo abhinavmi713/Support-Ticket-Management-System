@@ -53,7 +53,7 @@ Detailed documents: [API reference](documentation/API.md) · [Database design](d
 - **Email notifications**: Nodemailer over SMTP, HTML templates; Mailpit inbox included in Docker Compose
 - **In-app notifications**: bell with unread badge, notification centre, mark read / mark all read
 - **User management**: admins search users, promote/demote, activate/deactivate (with last-admin protection)
-- **Automated tests**: 41 backend integration tests (Vitest + Supertest against real MongoDB) and frontend component tests; Postman collection runnable with Newman
+- **Automated tests**: 43 backend integration tests (Vitest + Supertest against real MongoDB) and frontend component tests; Postman collection runnable with Newman
 - **React frontend**: responsive, accessible UI with loading skeletons, empty states, error states and toasts
 - **Docker**: multi-stage image, Docker Compose with MongoDB and Mailpit, GitHub Actions CI
 
@@ -193,7 +193,7 @@ npm test --prefix backend # API integration tests (needs MongoDB, uses the helpd
 npm run lint
 ```
 
-- **Backend (41 tests)**: auth, validation, ownership/authorization, status transitions, assignment rules, search/filter/sort/pagination, comments, the event pipeline (activity logs and notifications), admin user management, dashboard aggregation, error handling and security headers.
+- **Backend (43 tests)**: auth, validation, ownership/authorization, status transitions, assignment rules, search/filter/sort/pagination, comments, the event pipeline (activity logs and notifications), admin user management, dashboard aggregation, error handling and security headers.
 - **Frontend**: form validation, server error mapping, pagination and badge components.
 - **API collection**: `npx newman run postman/HelpDesk.postman_collection.json` runs all 30 requests against a seeded server.
 

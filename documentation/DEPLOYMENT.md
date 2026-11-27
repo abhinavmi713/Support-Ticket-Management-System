@@ -11,12 +11,13 @@ The application ships as **one Docker image**: the Express API serves the built 
 | `MONGODB_URI` | Yes | `mongodb+srv://user:pass@cluster.mongodb.net/helpdesk` | MongoDB connection string |
 | `JWT_SECRET` | Yes | 64+ random characters | Signing key; must be at least 32 characters in production |
 | `JWT_EXPIRES_IN` | No | `1d` | Token lifetime |
-| `CLIENT_ORIGIN` | Yes | `https://helpdesk.onrender.com` | Comma-separated browser origins allowed by CORS |
-| `APP_URL` | Yes | `https://helpdesk.onrender.com` | Public URL used for links in emails |
+| `CLIENT_ORIGIN` | No* | `https://helpdesk.example.com` | Extra comma-separated browser origins allowed by CORS |
+| `APP_URL` | No* | `https://helpdesk.example.com` | Public URL used for links in emails |
 | `COOKIE_SECURE` | No | `true` | Defaults to `true` in production; set `false` only for plain-HTTP setups |
+| `SEED_DEMO_DATA` | No | `true` | On startup, creates the README demo accounts and tickets if the database has no tickets |
 | `ADMIN_NAME` | No | `System Admin` | First admin's display name |
-| `ADMIN_EMAIL` | Yes* | `admin@yourcompany.com` | First admin, created on startup if it does not exist |
-| `ADMIN_PASSWORD` | Yes* | strong password | First admin's password |
+| `ADMIN_EMAIL` | No** | `admin@yourcompany.com` | First admin, created on startup if it does not exist |
+| `ADMIN_PASSWORD` | No** | strong password | First admin's password |
 | `EMAIL_ENABLED` | No | `true` | Set `false` to disable email entirely |
 | `SMTP_HOST` | No | `smtp.sendgrid.net` | Without it, emails are rendered and logged but not sent |
 | `SMTP_PORT` | No | `587` | |
@@ -24,7 +25,9 @@ The application ships as **one Docker image**: the Express API serves the built 
 | `SMTP_USER`, `SMTP_PASS` | No | | SMTP credentials |
 | `MAIL_FROM` | No | `HelpDesk <support@yourcompany.com>` | Sender address |
 
-\* Needed for the first deployment so there is an admin to log in with. Additional admins can be promoted from the Users page.
+\* On Render both default to `RENDER_EXTERNAL_URL`, which Render sets automatically. Set them for custom domains or other platforms.
+
+\*\* You need either `SEED_DEMO_DATA=true` (demo admin `admin@helpdesk.com`) or `ADMIN_EMAIL` + `ADMIN_PASSWORD` so there is an admin to log in with. For a real (non-demo) deployment use the `ADMIN_*` variables and leave seeding off. Additional admins can be promoted from the Users page.
 
 Generate a secret:
 
@@ -45,21 +48,15 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ### 2. Deploy the web service (Render)
 
 1. Push the repository to GitHub.
-2. In Render: **New → Blueprint**, select the repository. Render reads [`render.yaml`](../render.yaml) and creates a Docker web service with a health check on `/api/health` and a generated `JWT_SECRET`.
-3. Fill in the variables marked `sync: false`: `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and, once the service URL is known, `CLIENT_ORIGIN` and `APP_URL` (both `https://<service>.onrender.com`).
-4. Deploy. The first admin account is created automatically on startup.
+2. In Render: **New → Blueprint**, select the repository. Render reads [`render.yaml`](../render.yaml) and creates a Docker web service with a health check on `/api/health`, a generated `JWT_SECRET`, and `SEED_DEMO_DATA=true`.
+3. Paste the Atlas connection string into `MONGODB_URI` (the only value the blueprint asks for).
+4. Deploy. On first boot the demo accounts and tickets from the README are created automatically.
 
 Alternatively choose **New → Web Service → Docker** and enter the same variables manually.
 
-### 3. (Optional) Load demo data
+### 3. Resetting demo data
 
-From Render's **Shell** tab:
-
-```bash
-node src/scripts/seed.js --reset
-```
-
-This wipes the database and creates the demo accounts listed in the README.
+The free plan has no shell. To start over, delete the database's collections in Atlas (**Browse Collections**) and restart the service; the empty database is seeded again. Locally, `npm run seed` (or `node src/scripts/seed.js --reset` inside the container) does the same.
 
 ### 4. (Optional) Real email delivery
 
